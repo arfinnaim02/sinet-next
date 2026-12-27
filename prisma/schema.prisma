@@ -393,3 +393,10 @@ model CustomerAddress {
   @@index([userId])
   @@map("customer_addresses")
 }
+
+model RestaurantHours {
+  id String @id
+  config Json
+  updatedAt DateTime @updatedAt
+  @@map("restaurant_hours")
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Hero from "../components/Hero";
+import RestaurantStatus from "../components/RestaurantStatus";
 import Link from "next/link";
 import HomeFavorites from "../components/HomeFavorites";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -22,10 +23,7 @@ export default function HomePage() {
           </div>
 
           <div className="text-center">
-            <h3 className="font-serif text-2xl font-semibold text-[#3b1f18]">
-              {t("homeOpenTitle")}
-            </h3>
-            <p className="mt-1 text-[#7b6255]">{t("homeOpenText")}</p>
+            <RestaurantStatus compact />
           </div>
 
           <div className="text-center">

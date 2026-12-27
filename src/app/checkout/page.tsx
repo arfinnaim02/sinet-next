@@ -5,6 +5,7 @@ import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import CartSummary from "../../components/CartSummary";
 import { useCart } from "../../contexts/CartContext";
 import DeliveryLocationModal from "../../components/DeliveryLocationModal";
+import { useRestaurantHours } from "../../contexts/RestaurantHoursContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 const libraries: "places"[] = ["places"];
 type SavedAddress = {
@@ -40,7 +41,10 @@ type CouponStatus =
   | "success"
   | "error";
 export default function CheckoutPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const {data:restaurantHours} = useRestaurantHours();
+  const canOrder=restaurantHours?.status.acceptingOrders === true;
+  const closedMessage=lang==="fi"?"Verkkotilaukset eivät ole juuri nyt saatavilla.":"Online ordering is currently unavailable.";
   const { cart, totalPrice, clearCart } = useCart();
 
   const { isLoaded } = useJsApiLoader({
@@ -438,6 +442,8 @@ useEffect(() => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (!canOrder) {setStatus(closedMessage);return;}
+
     if (cart.length === 0) {
       setStatus(t("checkoutCartEmpty"));
       return;
@@ -500,7 +506,7 @@ useEffect(() => {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || t("checkoutOrderProblem"));
+        throw new Error(data.code==="ORDERS_CLOSED"?closedMessage:data.message || t("checkoutOrderProblem"));
       }
 
       setStatus(t("checkoutOrderSuccess"));
@@ -662,7 +668,7 @@ useEffect(() => {
                     {durationText && (
                       <div className="flex justify-between">
                         <span>{t("checkoutEstimatedDeliveryTime")}</span>
-                        <strong>{durationText} + {t("checkoutPrepTime")}</strong>
+                        <strong>{durationText} + {restaurantHours ? (lang==="fi"?"Valmistelu noin ":"Approx. prep ")+restaurantHours.prepMinutes+" min" : t("checkoutPrepTime")}</strong>
                       </div>
                     )}
 
@@ -829,10 +835,10 @@ useEffect(() => {
 
             <button
               type="submit"
-              disabled={loading || cart.length === 0}
+              disabled={loading || cart.length === 0 || !canOrder}
               className="sinet-gold-button w-full disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading
+              {!canOrder ? closedMessage : loading
   ? t("checkoutPlacingOrder")
   : `${t("checkoutPlaceOrder")} — €${finalTotal.toFixed(2)}`}
             </button>
