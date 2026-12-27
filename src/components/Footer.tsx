@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRestaurantHours } from "../contexts/RestaurantHoursContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 type ReviewStats = {
@@ -36,7 +37,10 @@ function WhatsAppIcon() {
 }
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const {data:hours,loading:hoursLoading} = useRestaurantHours();
+  const weekly=hours?.weekly;
+  const dayKeys=["dayMon","dayTue","dayWed","dayThu","dayFri","daySat","daySun"] as const;
 
   const [stats, setStats] = useState<ReviewStats>({
     averageRating: 0,
@@ -110,14 +114,9 @@ export default function Footer() {
           <div>
             <h3 className="font-serif text-xl font-semibold">{t("footerOpeningTimes")}</h3>
             <div className="mt-5 grid grid-cols-2 gap-y-2 text-sm text-white/75">
-                <span>{t("dayMon")}</span><span>10:00–22:00</span>
-                <span>{t("dayTue")}</span><span>10:00–22:00</span>
-                <span>{t("dayWed")}</span><span>10:00–22:00</span>
-                <span>{t("dayThu")}</span><span>10:00–22:00</span>
-                <span>{t("dayFri")}</span><span>10:00–02:00</span>
-                <span>{t("daySat")}</span><span>10:00–02:00</span>
-                <span>{t("daySun")}</span><span>10:00–22:00</span>
+                {weekly ? weekly.map((day,i)=><div key={dayKeys[i]} className="contents"><span>{t(dayKeys[i])}</span><span>{day.closed?(lang==="fi"?"Suljettu":"Closed"):day.opens+"–"+day.closes}</span></div>) : <p className="col-span-2">{hoursLoading?(lang==="fi"?"Aukioloaikoja tarkistetaan":"Checking opening hours"):(lang==="fi"?"Aukioloaikoja ei voitu tarkistaa":"Opening hours unavailable")}</p>}
             </div>
+            {hours && hours.exceptions.filter(e=>e.date>=hours.status.localDate).length>0 && <div className="mt-4 text-xs text-white/75"><p className="font-bold">{lang==="fi"?"Poikkeusaukioloajat":"Special opening hours"}</p>{hours.exceptions.filter(e=>e.date>=hours.status.localDate).slice(0,5).map(e=><p key={e.date} className="mt-1">{e.date} · {e.closed?(lang==="fi"?"Suljettu":"Closed"):e.opens+"–"+e.closes}</p>)}</div>}
           </div>
 
           <div>

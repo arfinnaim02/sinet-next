@@ -6,6 +6,8 @@ import Header from "./Header";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import MobileOrderBar from "./MobileOrderBar";
+import RestaurantStatus from "./RestaurantStatus";
+import {RestaurantHoursProvider} from "../contexts/RestaurantHoursContext";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,12 +18,15 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    <RestaurantHoursProvider>
     <CartProvider>
       <Header />
+      {(pathname === "/" || pathname === "/menu" || pathname === "/checkout") && <RestaurantStatus />}
       <main className="flex-grow">{children}</main>
       <Footer />
       <MobileOrderBar />
       <CartDrawer />
     </CartProvider>
+    </RestaurantHoursProvider>
   );
 }

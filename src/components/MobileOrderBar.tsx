@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "../contexts/CartContext";
+import { useRestaurantHours } from "../contexts/RestaurantHoursContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function MobileOrderBar() {
@@ -13,7 +14,9 @@ export default function MobileOrderBar() {
     isCartOpen,
     openCart,
   } = useCart();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const {data:hours}=useRestaurantHours();
+  const closed=hours?.status.acceptingOrders===false;
 
   if (
     isCartOpen ||
@@ -36,7 +39,7 @@ export default function MobileOrderBar() {
           >
             <div className="min-w-0">
               <p className="text-[9px] font-black uppercase tracking-[0.28em] opacity-65">
-                {t("mobileOrderReady")}
+                {closed?(lang==="fi"?"Verkkotilaukset suljettu":"Online ordering closed"):t("mobileOrderReady")}
               </p>
               <p className="mt-0.5 truncate text-sm font-black">
                 {totalQuantity} {totalQuantity === 1 ? t("item") : t("items")} · €{totalPrice.toFixed(2)}
@@ -57,7 +60,7 @@ export default function MobileOrderBar() {
                 {t("mobileOrderReady")}
               </p>
               <p className="mt-0.5 text-sm font-black">
-                {t("orderOnline")}
+                {closed?t("viewMenu"):t("orderOnline")}
               </p>
             </div>
 

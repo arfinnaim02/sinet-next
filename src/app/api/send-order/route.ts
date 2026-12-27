@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { prisma } from "../../../lib/prisma";
 import { getCurrentUser } from "../../../lib/auth";
+import { readRestaurantHours } from "../../../lib/restaurant-hours-db";
 import { sendTelegramOrder } from "../../../lib/telegram";
 
 type CartAddon = {
@@ -230,6 +231,11 @@ async function validateCoupon(code: string, subtotal: number, deliveryFee: numbe
 
 export async function POST(request: Request) {
   try {
+    const hours = await readRestaurantHours().catch(() => null);
+    if (!hours) return NextResponse.json({success:false,code:"ORDERS_CLOSED",message:"Online ordering is temporarily unavailable."},{status:503});
+    if (!hours.status.acceptingOrders) {
+      return NextResponse.json({success:false,code:"ORDERS_CLOSED",message:"Online ordering is currently closed. Please try again during opening hours."},{status:409});
+    }
     const currentUser = await getCurrentUser();
     const body = (await request.json()) as OrderBody;
 

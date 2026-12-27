@@ -34,6 +34,7 @@ const navGroups = [
       { label: "Coupons", href: "/admin/coupons" },
       { label: "Loyalty Rewards", href: "/admin/loyalty" },
       { label: "Delivery Pricing", href: "/admin/delivery-pricing" },
+      { label: "Opening Hours", href: "/admin/opening-hours" },
     ],
   },
   {
